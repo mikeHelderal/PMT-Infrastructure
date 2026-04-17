@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:15
+    container_name: pmt-db
+    environment:
+      POSTGRES_DB: pmt_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: pmtpassword
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./pmt/init-db:/docker-entrypoint-initdb.d
+
+  backend:
+    image: mike230/pmt-backend:latest
+    container_name: pmt-api
+    ports:
+      - "8081:8081"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/pmt_db
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=pmtpassword
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+
+  frontend:
+    image: mike230/pmt-frontend:latest
+    container_name: pmt-ui
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
