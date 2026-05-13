@@ -1,0 +1,63 @@
+#  Project Management Tool (PMT) - Guide d'Industrialisation
+
+Ce dépôt contient l'application **PMT**, une plateforme collaborative de gestion de projet. Ce document détaille le processus d'industrialisation et de déploiement, conformément aux exigences de la compétence **C.13**.
+
+---
+
+## 🛠 Stratégie d'Industrialisation
+
+L'application a été conçue pour garantir une mise en production automatisée, fiable et reproductible :
+
+* **Conteneurisation complète** : Utilisation de Docker pour isoler le Frontend (Angular), le Backend (Spring Boot) et la base de données (PostgreSQL).
+* **Orchestration** : Utilisation de Docker Compose pour un déploiement "en une seule commande", minimisant les erreurs de manipulation par des tiers.
+* **Pipeline CI/CD** : Intégration de GitHub Actions pour automatiser la construction (build) et le push des images sur Docker Hub (`mike230/pmt-backend` et `mike230/pmt-frontend`).
+* **Qualité Logicielle** : Validation systématique par tests unitaires avec un seuil de couverture rigoureux.
+
+---
+
+##  Processus de Déploiement
+
+### 1. Prérequis
+* **Docker** et **Docker Compose** installés.
+* Ports libres : `4200` (Web), `8081` (API), `5433` (DB).
+
+### 2. Lancement rapide
+Depuis la racine du projet, exécutez la commande suivante :
+```bash
+docker-compose up --build -d
+
+---
+
+## 🌐 Accès aux Services
+
+Une fois l'application démarrée via Docker Compose, les différents services sont accessibles aux adresses suivantes :
+
+* **Interface Utilisateur (Frontend Angular)** : [http://localhost:4200](http://localhost:4200)
+* **API REST (Backend Spring Boot)** : [http://localhost:8081](http://localhost:8081)
+* **Base de données (PostgreSQL)** :
+    * **Host** : `localhost`
+    * **Port** : `5433`
+    * **Utilisateur** : `postgres`
+    * **Mot de passe** : `postgres`
+* **Documentation des APIs (Swagger/OpenAPI)** : [http://localhost:8081/swagger-ui.html](http://localhost:8081/swagger-ui.html) (sous réserve d'activation du plugin SpringDoc).
+
+---
+
+## 🔧 Maintenance et Évolution
+
+Pour garantir la pérennité du logiciel et faciliter les futures évolutions par des tiers :
+
+### Gestion opérationnelle des conteneurs
+* **Arrêter les services** : `docker-compose down`
+* **Redémarrer après modification** : `docker-compose up --build -d`
+* **Consulter les journaux (logs)** : `docker-compose logs -f`
+
+### Validation de la non-régression (Tests)
+Toute évolution du code doit être validée par les suites de tests automatisées pour maintenir l'intégrité du système :
+* **Backend ** :
+  ```bash
+  mvn clean verify
+
+* **Frontend ** :
+
+    ng test --code-coverage
